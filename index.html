@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14161f">
+<title>Poké Armables</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="home" class="screen">
+  <header class="top"><h1>Poké Armables</h1></header>
+  <main>
+    <p class="lead">Abre la plantilla de papercraft en PDF y la app te dice, pieza por pieza, cómo doblar y con qué se pega.</p>
+    <label class="btn primary big" for="file">📄 Abrir plantilla (PDF)</label>
+    <input id="file" type="file" accept="application/pdf" hidden>
+    <h2>Mis modelos</h2>
+    <div id="models" class="models"></div>
+    <p id="empty" class="hint">Todavía no has abierto ninguna plantilla.</p>
+    <p class="hint small">Por ahora entiende plantillas de Paperking (como la Máscara del dios de la muerte). Todo se procesa en tu dispositivo y funciona sin internet.</p>
+  </main>
+</section>
+
+<section id="pieces" class="screen" hidden>
+  <header class="top">
+    <button id="p-back" class="icon" aria-label="Volver">←</button>
+    <h1 id="p-title">Modelo</h1>
+    <button id="p-steps" class="icon" aria-label="Paso a paso del PDF" title="Paso a paso del PDF">📖</button>
+    <button id="p-set" class="icon" aria-label="Ajustes">⚙</button>
+  </header>
+  <div class="progress"><div id="p-bar"></div></div>
+  <div id="p-count" class="count"></div>
+  <div class="filters">
+    <input id="p-search" type="search" placeholder="Buscar pieza (ej. 2A-R)" autocomplete="off">
+    <select id="p-color"><option value="">Todos los colores</option></select>
+  </div>
+  <div id="p-grid" class="grid"></div>
+</section>
+
+<section id="piece" class="screen" hidden>
+  <header class="top">
+    <button id="v-back" class="icon" aria-label="Volver">←</button>
+    <h1 id="v-title">Pieza</h1>
+    <button id="v-prev" class="icon" aria-label="Anterior">‹</button>
+    <button id="v-next" class="icon" aria-label="Siguiente">›</button>
+  </header>
+  <div id="v-meta" class="meta"></div>
+  <div class="zoombar">
+    <button id="z-out" class="icon" aria-label="Alejar">−</button>
+    <button id="z-in" class="icon" aria-label="Acercar">＋</button>
+    <span class="legend"><i class="dot valle"></i> Valle <i class="dot montana"></i> Montaña</span>
+  </div>
+  <div id="v-wrap" class="canvaswrap"><canvas id="v-canvas"></canvas></div>
+  <div id="v-tabs" class="tabs"></div>
+  <div class="bottombar">
+    <button id="v-done" class="btn primary">✓ Pieza lista</button>
+  </div>
+</section>
+
+<div id="steps" class="modal" hidden>
+  <div class="modal-head"><b>Paso a paso del PDF</b><button id="steps-close" class="icon" aria-label="Cerrar">✕</button></div>
+  <div class="modal-body"><canvas id="steps-canvas"></canvas></div>
+</div>
+
+<div id="settings" class="modal" hidden>
+  <div class="modal-head"><b>Ajustes</b><button id="set-close" class="icon" aria-label="Cerrar">✕</button></div>
+  <div class="modal-body pad">
+    <p>La app supone que la <b>línea de guiones</b> es <b>valle</b> y la de <b>guion-punto</b> es <b>montaña</b>, como en la leyenda de Paperking. Si al armar notas que están al revés, actívalo:</p>
+    <label class="check"><input id="set-swap" type="checkbox"> Intercambiar valle y montaña</label>
+    <p><button id="set-reset" class="btn">Borrar mi avance de este modelo</button></p>
+  </div>
+</div>
+
+<div id="loading" class="loading" hidden>
+  <div class="loading-box"><div id="load-text">Analizando…</div><div class="progress"><div id="load-bar"></div></div></div>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="pdf.min.js"></script>
+<script src="parse.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
