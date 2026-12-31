@@ -105,7 +105,7 @@
       if (q && !n.toLowerCase().includes(q)) return;
       if (col && p.color !== col) return;
       const b = document.createElement('button'); b.className = 'chip ' + pieceState(n);
-      b.innerHTML = `<b>${esc(n)}</b><small>${p.tabs.length} pestañas</small>`;
+      b.innerHTML = `<b>${esc(n)}</b><small>${p.step ? 'paso ' + p.step + ' · ' : ''}${p.tabs.length} pestañas</small>`;
       b.addEventListener('click', () => openPiece(n));
       grid.appendChild(b);
     });
@@ -127,7 +127,7 @@
     curPiece = name; selTab = sel || null; zoom = 1; show('piece');
     const p = cur.data.pieces[name];
     $('#v-title').textContent = 'Pieza ' + name;
-    $('#v-meta').textContent = `${p.color ? 'Papel: ' + p.color.toLowerCase() + ' · ' : ''}hoja ${p.page} del PDF · ${p.tabs.length} pestañas/bordes numerados`;
+    $('#v-meta').textContent = `${p.step ? 'Paso ' + p.step + ' · ' : ''}${p.color ? 'Papel: ' + p.color.toLowerCase() + ' · ' : ''}hoja ${p.page} del PDF · ${p.tabs.length} pestañas/bordes numerados`;
     updateDone(); renderTabs();
     const token = ++drawToken;
     $('#v-canvas').style.visibility = 'hidden';
@@ -156,7 +156,7 @@
     const img = ctx.getImageData(0, 0, w, h); const d = img.data;
     let mask = new Uint8Array(w * h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) mask[y * w + x] = a.cc[(y + y0) * a.W + x + x0] === lab.comp ? 1 : 0;
-    for (let it = 0; it < 5; it++) {
+    for (let it = 0; it < (a.grow || 5); it++) {
       const m2 = new Uint8Array(mask);
       for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (mask[i]) { m2[i - 1] = 1; m2[i + 1] = 1; m2[i - w] = 1; m2[i + w] = 1; } }
       mask = m2;
@@ -167,7 +167,7 @@
   }
   function layoutCanvas(reset) {
     const wrap = $('#v-wrap'), cv = $('#v-canvas');
-    if (reset) { const maxH = window.innerHeight * 0.5; fit = Math.min((wrap.clientWidth || 340) / base.w, maxH / base.h); }
+    if (reset) { const maxH = window.innerHeight * 0.5; fit = Math.min(((wrap.clientWidth || 340) - 92) / base.w, maxH / base.h); }
     const k = fit * zoom; marg = Math.round(46 / k);
     cv.width = base.w + marg * 2; cv.height = base.h + marg * 2;
     cv.style.width = Math.round(cv.width * k) + 'px'; cv.style.height = Math.round(cv.height * k) + 'px';
@@ -252,10 +252,17 @@
 
   /* ---------- paso a paso del PDF y ajustes ---------- */
   $('#p-steps').addEventListener('click', async () => {
+    if (!cur.data.stepsPage) { toast('Este PDF no trae paso a paso.'); return; }
     $('#steps').hidden = false;
-    const page = await cur.pdf.getPage(cur.data.stepsPage); const vp = page.getViewport({ scale: 2.2 });
-    const cv = $('#steps-canvas'); cv.width = vp.width; cv.height = vp.height;
-    await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+    const cv = $('#steps-canvas'), ctx = cv.getContext('2d');
+    const list = cur.data.stepPages || [cur.data.stepsPage];
+    for (let i = 0; i < list.length; i++) {
+      const page = await cur.pdf.getPage(list[i]); const vp = page.getViewport({ scale: 1.8 });
+      const tmp = document.createElement('canvas'); tmp.width = Math.round(vp.width); tmp.height = Math.round(vp.height);
+      await page.render({ canvasContext: tmp.getContext('2d'), viewport: vp }).promise;
+      if (i === 0) { cv.style.width = '100%'; cv.width = tmp.width; cv.height = tmp.height * list.length; }
+      ctx.drawImage(tmp, 0, i * tmp.height);
+    }
   });
   $('#steps-close').addEventListener('click', () => { $('#steps').hidden = true; });
   $('#p-set').addEventListener('click', () => { $('#set-swap').checked = settings.swap; $('#settings').hidden = false; });
