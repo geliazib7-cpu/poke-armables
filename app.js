@@ -7,7 +7,7 @@
   /* ---------- utilidades ---------- */
   let toastT = 0;
   function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600); }
-  function show(id) { ['home', 'pieces', 'piece'].forEach((s) => { $('#' + s).hidden = s !== id; }); window.scrollTo(0, 0); }
+  function show(id) { ['home', 'pieces', 'piece', 'lamp'].forEach((s) => { $('#' + s).hidden = s !== id; }); window.scrollTo(0, 0); }
   const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ } };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -46,7 +46,7 @@
       const prog = readJSON('pa-prog-' + r.id, { pieces: {} });
       const done = Object.values(prog.pieces).filter(Boolean).length;
       const el = document.createElement('div'); el.className = 'model';
-      el.innerHTML = `<div class="info"><div class="name">${esc(r.name.replace(/\.pdf$/i, ''))}</div><div class="sub">${r.data.stats.pieces} piezas · ${done} listas</div></div><button class="icon" aria-label="Quitar">🗑</button>`;
+      el.innerHTML = `<div class="info"><div class="name">${esc(r.name.replace(/\.pdf$/i, ''))}</div><div class="sub">${r.data.lamp ? 'Lámpara de sombra · ' + r.data.stats.pieces + ' hojas' : r.data.stats.pieces + ' piezas'} · ${done} listas</div></div><button class="icon" aria-label="Quitar">🗑</button>`;
       el.querySelector('.info').addEventListener('click', () => openModel(r.id));
       el.querySelector('button').addEventListener('click', async () => { if (confirm('¿Quitar este modelo de la app? (tu PDF original no se borra)')) { await dbDel(r.id); try { localStorage.removeItem('pa-prog-' + r.id); } catch (e) { /* nada */ } renderHome(); } });
       box.appendChild(el);
@@ -62,11 +62,15 @@
     try {
       const buf = await f.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise;
-      const data = await A.parseModel(pdf, (n, t) => loading(true, `Analizando página ${n} de ${t}…`, n / t));
-      if (data.stats.pieces < 3) { loading(false); toast('Este PDF no tiene el formato que entiendo todavía.'); return; }
+      let data = await A.parseModel(pdf, (n, t) => loading(true, `Analizando página ${n} de ${t}…`, n / t));
+      if (data.stats.pieces < 3) {
+        loading(false);
+        if (!confirm('No encontré pestañas numeradas. ¿Es una plantilla de lámpara de sombra (solo recortar)?')) { toast('Este PDF no tiene el formato que entiendo todavía.'); return; }
+        data = { lamp: true, stats: { pieces: pdf.numPages } };
+      }
       const id = f.name + '|' + f.size;
       await dbPut({ id, name: f.name, blob: f, data, added: Date.now() });
-      loading(false); toast(`Listo: ${data.stats.pieces} piezas, ${data.stats.paired} pares de pestañas`);
+      loading(false); toast(data.lamp ? `Listo: ${data.stats.pieces} hojas` : `Listo: ${data.stats.pieces} piezas, ${data.stats.paired} pares de pestañas`);
       await openModel(id);
     } catch (e) { console.error(e); loading(false); toast('No pude leer ese PDF.'); }
   });
@@ -80,6 +84,7 @@
       const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await rec.blob.arrayBuffer()) }).promise;
       cur = { rec, pdf, data: rec.data, prog: readJSON('pa-prog-' + id, { pieces: {}, tabs: {} }) };
       if (!cur.prog.pieces) cur.prog.pieces = {}; if (!cur.prog.tabs) cur.prog.tabs = {};
+      if (rec.data.lamp) { await openLamp(); loading(false); return; }
       pageCache = null;
       $('#p-title').textContent = rec.name.replace(/\.pdf$/i, '');
       const colors = [...new Set(cur.data.order.map((n) => cur.data.pieces[n].color).filter(Boolean))];
@@ -90,6 +95,34 @@
     } catch (e) { console.error(e); toast('No pude abrir el modelo.'); }
     loading(false);
   }
+  /* ---------- lámpara de sombra (plantillas sin pestañas numeradas) ---------- */
+  // Acomodo sugerido para la plantilla de 4 hojas con agujeros (las hojas no traen instrucciones)
+  const LAMP4 = [
+    'Cartel: va al frente, tapando la luz.',
+    'Dos piezas. La de abajo de la hoja va ARRIBA; la de arriba va ABAJO, girada 180°.',
+    'Lado DERECHO: agujeros hacia el centro, recortes hacia afuera.',
+    'Lado IZQUIERDO: agujeros hacia el centro, recortes hacia afuera.'
+  ];
+  async function openLamp() {
+    const { rec, pdf, prog } = cur;
+    $('#l-title').textContent = rec.name.replace(/\.pdf$/i, '');
+    const box = $('#l-pages'); box.innerHTML = '';
+    const known = pdf.numPages === 4 && /shadow-lamp/i.test(rec.name);
+    show('lamp');
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i); const vp = page.getViewport({ scale: 1 });
+      const v = page.getViewport({ scale: 900 / vp.width });
+      const cv = document.createElement('canvas'); cv.width = Math.round(v.width); cv.height = Math.round(v.height);
+      cv.style.width = '100%'; cv.style.background = '#fff';
+      await page.render({ canvasContext: cv.getContext('2d'), viewport: v }).promise;
+      const el = document.createElement('div');
+      el.innerHTML = `<h2>Hoja ${i}</h2>${known ? `<p>${LAMP4[i - 1]}</p>` : ''}<label class="check"><input type="checkbox" ${prog.pieces[i] ? 'checked' : ''}> Recortada</label>`;
+      el.querySelector('input').addEventListener('change', (ev) => { prog.pieces[i] = ev.target.checked; saveProg(); });
+      el.appendChild(cv); box.appendChild(el);
+    }
+  }
+  $('#l-back').addEventListener('click', () => { renderHome(); show('home'); });
+
   function pieceState(n) {
     if (cur.prog.pieces[n]) return 'done';
     const t = cur.data.pieces[n].tabs; if (t.some((x) => cur.prog.tabs[x.n])) return 'part';
