@@ -96,12 +96,12 @@
     loading(false);
   }
   /* ---------- lámpara de sombra (plantillas sin pestañas numeradas) ---------- */
-  // Acomodo de la plantilla de 4 hojas A4 (base aproximada de 16 x 22 cm)
+  // Acomodo de la plantilla de 4 hojas A4
   const LAMP4 = [
-    'Cartel: va al frente de la caja.',
-    'Dos paredes de unos 16 cm. La de abajo de la hoja va ARRIBA; la de arriba de la hoja va ABAJO.',
-    'Pared DERECHA (unos 22 cm).',
-    'Pared IZQUIERDA (unos 22 cm).'
+    'Cartel: es el panel del centro; las paredes se pegan a sus orillas.',
+    'Dos paredes. La de abajo de la hoja va ARRIBA; la de arriba de la hoja va ABAJO.',
+    'Pared DERECHA.',
+    'Pared IZQUIERDA.'
   ];
   async function openLamp() {
     const { rec, pdf, prog } = cur;
