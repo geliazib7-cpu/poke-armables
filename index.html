@@ -17,6 +17,16 @@
     <p class="lead">Abre la plantilla de papercraft en PDF y la app te dice, pieza por pieza, cómo doblar y con qué se pega.</p>
     <label class="btn primary big" for="file">📄 Abrir plantilla (PDF)</label>
     <input id="file" type="file" accept="application/pdf" hidden>
+    <details class="guide">
+      <summary>❓ Instrucciones: qué significa cada cosa</summary>
+      <p><i class="dot valle"></i> <b>Punto azul: valle.</b> Dobla hacia ti; la línea queda hundida.</p>
+      <p><i class="dot montana"></i> <b>Punto naranja: montaña.</b> Dobla hacia atrás; la línea queda levantada.</p>
+      <p><i class="dot" style="background:#6b7280"></i> <b>Punto gris:</b> borde sin doblez marcado; ahí se pega o se une.</p>
+      <p><i class="dot" style="background:#ffd23a"></i> <b>Amarillo:</b> la pestaña que tienes seleccionada.</p>
+      <p><b>Línea negra continua:</b> corte.</p>
+      <p><b>En plantillas de Paperking, línea de guiones:</b> doblez en valle. <b>Guion y punto:</b> doblez en montaña.</p>
+      <p><b>Círculos chicos en la lámpara:</b> agujeros; van en la orilla que se pega a la base.</p>
+    </details>
     <h2>Mis modelos</h2>
     <div id="models" class="models"></div>
     <p id="empty" class="hint">Todavía no has abierto ninguna plantilla.</p>
@@ -54,6 +64,16 @@
     <span class="legend"><i class="dot valle"></i> Valle <i class="dot montana"></i> Montaña</span>
   </div>
   <div id="v-wrap" class="canvaswrap"><canvas id="v-canvas"></canvas></div>
+  <details class="guide" style="margin:8px 16px">
+      <summary>❓ Instrucciones: qué significa cada cosa</summary>
+      <p><i class="dot valle"></i> <b>Punto azul: valle.</b> Dobla hacia ti; la línea queda hundida.</p>
+      <p><i class="dot montana"></i> <b>Punto naranja: montaña.</b> Dobla hacia atrás; la línea queda levantada.</p>
+      <p><i class="dot" style="background:#6b7280"></i> <b>Punto gris:</b> borde sin doblez marcado; ahí se pega o se une.</p>
+      <p><i class="dot" style="background:#ffd23a"></i> <b>Amarillo:</b> la pestaña que tienes seleccionada.</p>
+      <p><b>Línea negra continua:</b> corte.</p>
+      <p><b>En plantillas de Paperking, línea de guiones:</b> doblez en valle. <b>Guion y punto:</b> doblez en montaña.</p>
+      <p><b>Círculos chicos en la lámpara:</b> agujeros; van en la orilla que se pega a la base.</p>
+    </details>
   <div id="v-tabs" class="tabs"></div>
   <div class="bottombar">
     <button id="v-done" class="btn primary">✓ Pieza lista</button>

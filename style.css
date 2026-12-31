@@ -58,3 +58,6 @@ h2{font-size:16px;color:var(--dim);margin:22px 0 8px;font-weight:600}
 .loading-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(86vw,360px);text-align:center}
 .loading-box .progress{margin:12px 0 0}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000c;color:#fff;border-radius:20px;padding:10px 16px;z-index:40;max-width:88vw;text-align:center}
+
+.guide{margin:16px 0;padding:10px 12px;border:1px solid #6b7280;border-radius:10px}
+.guide summary{cursor:pointer;font-weight:700}
